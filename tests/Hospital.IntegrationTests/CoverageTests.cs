@@ -1,0 +1,13 @@
+using System.Net;using System.Text;using System.Text.Json;using FluentAssertions;using Hospital.Application;using Hospital.Infrastructure;using Microsoft.AspNetCore.Hosting;using Microsoft.AspNetCore.Mvc.Testing;using Microsoft.Extensions.Logging;using Microsoft.Extensions.Configuration;using Npgsql;
+namespace Hospital.IntegrationTests;
+public sealed class DatabaseSeedCoverageTests
+{
+ [Fact]public async Task Every_hospital_application_table_contains_data(){await using var connection=new NpgsqlConnection(new ConfigurationBuilder().AddUserSecrets<DatabaseSeedCoverageTests>().AddEnvironmentVariables().Build().GetConnectionString("HospitalDatabase") ?? throw new InvalidOperationException("ConnectionStrings:HospitalDatabase must be configured outside source control."));var report=await DatabaseSeedVerifier.VerifyAsync(connection,["__EFMigrationsHistory"],default);report.TotalTables.Should().Be(ResourceRegistry.All.Count);report.EmptyTables.Should().BeEmpty($"empty tables: {string.Join(", ",report.EmptyTables)}");}
+}
+public sealed class RestCoverageTests:IClassFixture<WebApplicationFactory<Program>>
+{
+ readonly WebApplicationFactory<Program> factory;public RestCoverageTests(WebApplicationFactory<Program> factory)=>this.factory=factory;
+ [Fact]public async Task OpenApi_contains_every_required_method_for_every_registered_resource(){using var client=Client("Development");using var document=JsonDocument.Parse(await client.GetStringAsync("/swagger/v1/swagger.json"));var paths=document.RootElement.GetProperty("paths");var missing=new List<string>();foreach(var resource in ResourceRegistry.All){var collection=$"/api/v1/{resource.Route}";var item=collection+"/{id}";foreach(var method in new[]{"get","post","options"})if(!paths.TryGetProperty(collection,out var path)||!path.TryGetProperty(method,out _))missing.Add($"{method.ToUpperInvariant()} {collection}");foreach(var method in new[]{"get","head","put","delete"})if(!paths.TryGetProperty(item,out var path)||!path.TryGetProperty(method,out _))missing.Add($"{method.ToUpperInvariant()} {item}");}missing.Should().BeEmpty();ResourceRegistry.All.Should().HaveCount(81);}
+ [Fact]public async Task Development_token_endpoint_is_not_registered_in_production(){using var client=Client("Production");var response=await client.PostAsync("/api/dev/auth/token",new StringContent("{}",Encoding.UTF8,"application/json"));response.StatusCode.Should().Be(HttpStatusCode.NotFound);}
+ HttpClient Client(string environment)=>factory.WithWebHostBuilder(b=>{b.UseEnvironment(environment);b.ConfigureLogging(l=>l.ClearProviders());}).CreateClient(new WebApplicationFactoryClientOptions{AllowAutoRedirect=false});
+}

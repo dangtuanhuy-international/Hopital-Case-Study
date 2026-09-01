@@ -1,0 +1,7 @@
+services:
+  hospital-postgres:
+    environment:
+      POSTGRES_PASSWORD: <YOUR_LOCAL_HOSPITAL_POSTGRES_PASSWORD>
+  hospital-identity-postgres:
+    environment:
+      POSTGRES_PASSWORD: <YOUR_LOCAL_IDENTITY_POSTGRES_PASSWORD>

@@ -1,0 +1,31 @@
+services:
+  hospital-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${HOSPITAL_POSTGRES_DB:-hospital_db}
+      POSTGRES_USER: ${HOSPITAL_POSTGRES_USER:-hospital}
+      POSTGRES_PASSWORD: ${HOSPITAL_POSTGRES_PASSWORD:?Set HOSPITAL_POSTGRES_PASSWORD}
+    ports: ["5432:5432"]
+    volumes: [hospital_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${HOSPITAL_POSTGRES_USER:-hospital} -d ${HOSPITAL_POSTGRES_DB:-hospital_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  hospital-identity-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${IDENTITY_POSTGRES_DB:-hospital_identity_db}
+      POSTGRES_USER: ${IDENTITY_POSTGRES_USER:-hospital_identity}
+      POSTGRES_PASSWORD: ${IDENTITY_POSTGRES_PASSWORD:?Set IDENTITY_POSTGRES_PASSWORD}
+    ports: ["5433:5432"]
+    volumes: [identity_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${IDENTITY_POSTGRES_USER:-hospital_identity} -d ${IDENTITY_POSTGRES_DB:-hospital_identity_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  hospital_data: {}
+  identity_data: {}
+
