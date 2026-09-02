@@ -1,0 +1,15 @@
+{
+  "info": { "name": "Hospital System", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [ { "key": "baseUrl", "value": "https://localhost:7002" }, { "key": "accessToken", "value": "" }, { "key": "resourceId", "value": "00000000-0000-0000-0000-000000000000" } ],
+  "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{accessToken}}", "type": "string" } ] },
+  "item": [
+    { "name": "Obtain API test token", "auth": { "type": "noauth" }, "event": [ { "listen": "test", "script": { "exec": [ "const body = pm.response.json();", "pm.collectionVariables.set('accessToken', body.accessToken);" ] } } ], "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\u0022username\u0022:\u0022apitest@hospital.local\u0022,\u0022password\u0022:\u0022ApiTest@123456\u0022}" }, "url": "{{baseUrl}}/api/dev/token" } },
+    { "name": "Health check", "auth": { "type": "noauth" }, "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Current user", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/auth/me" } },
+    { "name": "Admin check", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/auth/admin-check" } },
+    { "name": "Example GET", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/patients" } },
+    { "name": "Example POST", "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/api/v1/patients" } },
+    { "name": "Example PUT", "request": { "method": "PUT", "header": [ { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/api/v1/patients/{{resourceId}}" } },
+    { "name": "Example DELETE", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/v1/patients/{{resourceId}}" } }
+  ]
+}

@@ -1,0 +1,20 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+namespace Hospital.Admin.Desktop.Services;
+public sealed record PagedJson(IReadOnlyList<JsonObject> Items, int PageNumber, int PageSize, int TotalCount);
+public interface IHospitalApi { Task<PagedJson> ListAsync(string route,int page,int size,CancellationToken ct=default); Task<JsonObject> GetAsync(string route,Guid id,CancellationToken ct=default); Task<JsonObject> CreateAsync(string route,JsonObject value,CancellationToken ct=default); Task<JsonObject> UpdateAsync(string route,Guid id,JsonObject value,CancellationToken ct=default); Task DeleteAsync(string route,Guid id,CancellationToken ct=default); Task<JsonObject> DashboardAsync(CancellationToken ct=default); }
+public sealed class HospitalApi(IHttpClientFactory clients) : IHospitalApi
+{
+    private static readonly JsonSerializerOptions Json=new(JsonSerializerDefaults.Web);
+    public async Task<PagedJson> ListAsync(string route,int page,int size,CancellationToken ct=default){using var r=await clients.CreateClient("HospitalApi").GetAsync($"api/v1/{route}?pageNumber={page}&pageSize={size}",ct);await Ensure(r,ct);var root=JsonNode.Parse(await r.Content.ReadAsStringAsync(ct))?.AsObject()??throw new ApiException(r.StatusCode,"The server returned malformed JSON.");return new(root["items"]?.AsArray().OfType<JsonObject>().ToList()??[],root["pageNumber"]?.GetValue<int>()??page,root["pageSize"]?.GetValue<int>()??size,root["totalCount"]?.GetValue<int>()??0);}
+    public async Task<JsonObject> GetAsync(string route,Guid id,CancellationToken ct=default)=>await SendObject(HttpMethod.Get,$"api/v1/{route}/{id}",null,ct);
+    public async Task<JsonObject> CreateAsync(string route,JsonObject value,CancellationToken ct=default)=>await SendObject(HttpMethod.Post,$"api/v1/{route}",value,ct);
+    public async Task<JsonObject> UpdateAsync(string route,Guid id,JsonObject value,CancellationToken ct=default)=>await SendObject(HttpMethod.Put,$"api/v1/{route}/{id}",value,ct);
+    public async Task DeleteAsync(string route,Guid id,CancellationToken ct=default){using var r=await clients.CreateClient("HospitalApi").DeleteAsync($"api/v1/{route}/{id}",ct);await Ensure(r,ct);}
+    public Task<JsonObject> DashboardAsync(CancellationToken ct=default)=>SendObject(HttpMethod.Get,"api/v1/workflows/dashboard",null,ct);
+    private async Task<JsonObject> SendObject(HttpMethod method,string uri,JsonObject? value,CancellationToken ct){using var request=new HttpRequestMessage(method,uri);if(value is not null)request.Content=JsonContent.Create(value,options:Json);using var r=await clients.CreateClient("HospitalApi").SendAsync(request,ct);await Ensure(r,ct);return JsonNode.Parse(await r.Content.ReadAsStringAsync(ct))?.AsObject()??throw new ApiException(r.StatusCode,"The server returned malformed JSON.");}
+    private static async Task Ensure(HttpResponseMessage r,CancellationToken ct){if(!r.IsSuccessStatusCode)throw await CreateExceptionAsync(r,ct);}
+    public static async Task<ApiException> CreateExceptionAsync(HttpResponseMessage r,CancellationToken ct,string? fallback=null){var text=await r.Content.ReadAsStringAsync(ct);try{var p=JsonNode.Parse(text)?.AsObject();var errors=p?["errors"]?.AsObject().ToDictionary(x=>x.Key,x=>x.Value?.AsArray().Select(v=>v?.ToString()??"").ToArray()??[]);return new(r.StatusCode,fallback??p?["detail"]?.ToString()??p?["title"]?.ToString()??Friendly(r.StatusCode),r.Headers.TryGetValues("X-Correlation-ID",out var ids)?ids.FirstOrDefault():p?["correlationId"]?.ToString(),errors);}catch(JsonException){return new(r.StatusCode,fallback??Friendly(r.StatusCode));}}
+    private static string Friendly(System.Net.HttpStatusCode code)=>(int)code switch{400=>"Some values are invalid.",401=>"Your session is invalid or has expired.",403=>"You do not have permission to perform this action.",404=>"The requested record was not found.",409=>"The change conflicts with existing data.",422=>"The server rejected one or more values.",_ when (int)code>=500=>"The hospital server encountered an error.",_=>"The request could not be completed."};
+}

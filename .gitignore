@@ -39,3 +39,10 @@ coverage.*
 .packages/
 .tools/
 
+
+**/node_modules/
+**/dist/
+**/.vite/
+*.tsbuildinfo
+
+desktop-publish/

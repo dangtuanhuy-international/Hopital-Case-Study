@@ -1,0 +1,10 @@
+using Hospital.Domain;
+namespace Hospital.Admin.Desktop.Models;
+public sealed record ResourceDefinition(string Entity, string Route, string Group, Type ModelType, bool StoredProcedureBacked = false);
+public static class ResourceCatalog
+{
+    public static IReadOnlyList<ResourceDefinition> All { get; } = typeof(Entity).Assembly.GetTypes().Where(t => t.IsClass && !t.IsAbstract && typeof(Entity).IsAssignableFrom(t)).OrderBy(t => Group(t.Name)).ThenBy(t => t.Name).Select(t => new ResourceDefinition(Split(t.Name), Route(t.Name), Group(t.Name), t, new[]{"Patient","Appointment","Admission","Prescription","Invoice","DrugInventory"}.Contains(t.Name))).ToList();
+    private static string Route(string name) { var word=string.Concat(name.Select((c,i)=>char.IsUpper(c)&&i>0?"-"+char.ToLowerInvariant(c):char.ToLowerInvariant(c).ToString())); return word.EndsWith('y')?word[..^1]+"ies":word.EndsWith('s')?word+"es":word+"s"; }
+    private static string Split(string name)=>string.Concat(name.Select((c,i)=>char.IsUpper(c)&&i>0?" "+c:c.ToString()));
+    private static string Group(string name)=>name switch { var n when n.Contains("Patient")=>"Patients",var n when n.Contains("Appointment")||n.Contains("Schedule")||n.Contains("Queue")=>"Appointments",var n when n.Contains("Admission")||n.Contains("Ward")||n.Contains("Bed")||n=="Discharge"=>"Admissions",var n when n.Contains("Lab")=>"Laboratory",var n when n.Contains("Imaging")=>"Radiology",var n when n.Contains("Prescription")||n.Contains("Medication")||n.Contains("Drug")||n.Contains("Pharmacy")=>"Pharmacy",var n when n.Contains("Invoice")||n.Contains("Payment")||n.Contains("Insurance")||n.Contains("Price")=>"Billing",var n when n.Contains("Inventory")||n.Contains("Supply")||n.Contains("Supplier")||n.Contains("Purchase")=>"Inventory",var n when n.Contains("Employee")||n is "Nurse" or "Doctor" or "Pharmacist" or "Technician" or "Receptionist" or "StaffDepartment"=>"Employees",var n when n.Contains("Audit")||n.Contains("Setting")||n.Contains("Notification")||n is "Branch" or "Department" or "HospitalSite"=>"System",_=>"Clinical"};
+}

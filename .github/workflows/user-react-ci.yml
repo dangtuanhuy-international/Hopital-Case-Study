@@ -1,0 +1,30 @@
+name: Patient React CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+    paths: ['frontend/user-portal/**', 'frontend/shared/**', '.github/workflows/user-react-ci.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: frontend/user-portal
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/shared/package-lock.json
+            frontend/user-portal/package-lock.json
+      - name: Install shared package dependencies
+        run: npm ci --prefix ../shared
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build

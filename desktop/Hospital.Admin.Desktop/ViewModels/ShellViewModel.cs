@@ -1,0 +1,13 @@
+using System.Text.Json.Nodes;using Hospital.Admin.Desktop.Models;using Hospital.Admin.Desktop.Services;using Microsoft.Extensions.Options;
+namespace Hospital.Admin.Desktop.ViewModels;
+public sealed class NavigationGroup(string name,IEnumerable<ResourceDefinition> items){public string Name{get;}=name;public IReadOnlyList<ResourceDefinition> Items{get;}=items.ToList();}
+public sealed class ShellViewModel:ObservableObject
+{
+ private readonly IHospitalApi _api;private readonly IAuthenticationService _auth;private readonly NavigationService _navigation;private readonly IOptions<DesktopOptions> _options;private object? _content;private string _title="Dashboard",_error="";private bool _busy;
+ public IReadOnlyList<NavigationGroup> Groups{get;}=ResourceCatalog.All.GroupBy(x=>x.Group).Select(x=>new NavigationGroup(x.Key,x)).ToList();public object? Content{get=>_content;private set=>Set(ref _content,value);}public string Title{get=>_title;private set=>Set(ref _title,value);}public string Error{get=>_error;private set=>Set(ref _error,value);}public bool IsBusy{get=>_busy;private set=>Set(ref _busy,value);}public AsyncCommand DashboardCommand{get;}public RelayCommand NavigateCommand{get;}public RelayCommand LogoutCommand{get;}
+ public ShellViewModel(IHospitalApi api,IAuthenticationService auth,NavigationService navigation,IOptions<DesktopOptions> options){_api=api;_auth=auth;_navigation=navigation;_options=options;DashboardCommand=new(ShowDashboardAsync);NavigateCommand=new(r=>Navigate((ResourceDefinition)r!));LogoutCommand=new(_=>{_auth.Logout();_navigation.ShowLogin();});}
+ public Task InitializeAsync()=>ShowDashboardAsync();private async Task ShowDashboardAsync(){Title="Operational dashboard";IsBusy=true;Error="";try{Content=new DashboardViewModel(await _api.DashboardAsync());}catch(ApiException ex){Error=ex.Message;Content=new DashboardViewModel(new());}finally{IsBusy=false;}}
+ private async void Navigate(ResourceDefinition resource){Title=resource.Entity;var vm=new ResourceViewModel(resource,_api,_options);Content=vm;await vm.LoadAsync();}
+}
+public sealed class DashboardViewModel{public IReadOnlyList<MetricViewModel> Metrics{get;}public DashboardViewModel(JsonObject data){var wanted=new[]{("totalPatients","Total patients"),("doctors","Doctors"),("appointmentsToday","Appointments today"),("activeAdmissions","Active admissions"),("availableRooms","Available rooms"),("occupiedRooms","Occupied rooms"),("revenue","Revenue"),("unpaidInvoices","Unpaid invoices")};Metrics=wanted.Where(x=>data.ContainsKey(x.Item1)).Select(x=>new MetricViewModel(x.Item2,data[x.Item1]?.ToString()??"—")).ToList();}}
+public sealed record MetricViewModel(string Label,string Value);
