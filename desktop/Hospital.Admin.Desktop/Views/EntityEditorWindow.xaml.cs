@@ -1,0 +1,2 @@
+using System.Windows;using Hospital.Admin.Desktop.ViewModels;
+namespace Hospital.Admin.Desktop.Views;public partial class EntityEditorWindow:Window{private readonly EntityEditorViewModel _vm;public EntityEditorWindow(EntityEditorViewModel vm){InitializeComponent();DataContext=_vm=vm;}private void SaveClick(object sender,RoutedEventArgs e){if(_vm.Validate())DialogResult=true;else{DataContext=null;DataContext=_vm;}}private void CancelClick(object sender,RoutedEventArgs e)=>DialogResult=false;}

@@ -1,0 +1,16 @@
+{
+  "solution": {
+    "path": "HospitalManagement.sln",
+    "projects": [
+      "src\\Hospital.Api\\Hospital.Api.csproj",
+      "src\\Hospital.Application\\Hospital.Application.csproj",
+      "src\\Hospital.Bff\\Hospital.Bff.csproj",
+      "src\\Hospital.Domain\\Hospital.Domain.csproj",
+      "src\\Hospital.Identity\\Hospital.Identity.csproj",
+      "src\\Hospital.Infrastructure\\Hospital.Infrastructure.csproj",
+      "tests\\Hospital.ArchitectureTests\\Hospital.ArchitectureTests.csproj",
+      "tests\\Hospital.IntegrationTests\\Hospital.IntegrationTests.csproj",
+      "tests\\Hospital.UnitTests\\Hospital.UnitTests.csproj"
+    ]
+  }
+}

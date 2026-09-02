@@ -2,7 +2,7 @@ using System.Net;using System.Text;using System.Text.Json;using FluentAssertions
 namespace Hospital.IntegrationTests;
 public sealed class DatabaseSeedCoverageTests
 {
- [Fact]public async Task Every_hospital_application_table_contains_data(){await using var connection=new NpgsqlConnection(new ConfigurationBuilder().AddUserSecrets<DatabaseSeedCoverageTests>().AddEnvironmentVariables().Build().GetConnectionString("HospitalDatabase") ?? throw new InvalidOperationException("ConnectionStrings:HospitalDatabase must be configured outside source control."));var report=await DatabaseSeedVerifier.VerifyAsync(connection,["__EFMigrationsHistory"],default);report.TotalTables.Should().Be(ResourceRegistry.All.Count);report.EmptyTables.Should().BeEmpty($"empty tables: {string.Join(", ",report.EmptyTables)}");}
+ [Fact]public async Task Every_hospital_application_table_contains_data(){using var factory=new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>();using var client=factory.CreateClient();(await client.GetAsync("/health/live")).EnsureSuccessStatusCode();await using var connection=new NpgsqlConnection(new ConfigurationBuilder().AddUserSecrets<DatabaseSeedCoverageTests>().AddEnvironmentVariables().Build().GetConnectionString("HospitalDatabase") ?? throw new InvalidOperationException("ConnectionStrings:HospitalDatabase must be configured outside source control."));var report=await DatabaseSeedVerifier.VerifyAsync(connection,["__EFMigrationsHistory"],default);report.TotalTables.Should().Be(ResourceRegistry.All.Count);report.EmptyTables.Should().BeEmpty($"empty tables: {string.Join(", ",report.EmptyTables)}");}
 }
 public sealed class RestCoverageTests:IClassFixture<WebApplicationFactory<Program>>
 {

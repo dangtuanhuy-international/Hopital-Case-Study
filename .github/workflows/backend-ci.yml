@@ -1,0 +1,36 @@
+name: Backend CI
+on:
+  pull_request:
+    branches: [master]
+    paths: ['src/**', 'tests/**', '*.sln', '*.slnf', '*.props', '*.json', '.github/workflows/backend-ci.yml']
+  push:
+    branches: [master, main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: hospital_db
+          POSTGRES_USER: hospital_ci
+          POSTGRES_PASSWORD: hospital_ci_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U hospital_ci -d hospital_db"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__HospitalDatabase: Host=localhost;Port=5432;Database=hospital_db;Username=hospital_ci;Password=hospital_ci_password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+      - run: dotnet restore HospitalBackend.slnf
+      - run: dotnet build HospitalBackend.slnf --configuration Release --no-restore
+      - run: dotnet test HospitalBackend.slnf --configuration Release --no-build --no-restore

@@ -1,0 +1,11 @@
+{
+  "name": "hospital-user-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "tsc -b && vite build", "lint": "eslint .", "test": "vitest run", "test:watch": "vitest" },
+  "dependencies": {
+    "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@hookform/resolvers": "^5.2.2", "@hospital/shared": "file:../shared", "@mui/icons-material": "^9.4.0", "@mui/material": "^9.4.0", "@tanstack/react-query": "^5.102.8", "@tanstack/react-table": "^8.21.3", "axios": "^1.20.0", "date-fns": "^4.1.0", "framer-motion": "^12.23.24", "react": "^19.2.8", "react-dom": "^19.2.8", "react-dropzone": "^14.3.8", "react-hook-form": "^7.71.1", "react-router": "^7.13.0", "recharts": "^3.7.0", "zod": "^4.3.6", "zustand": "^5.0.11"
+  },
+  "devDependencies": { "@eslint/js": "^9.39.2", "@testing-library/jest-dom": "^6.9.1", "@testing-library/react": "^16.3.2", "@types/react": "^19.2.14", "@types/react-dom": "^19.2.3", "@vitejs/plugin-react": "^5.1.4", "eslint": "^9.39.2", "eslint-plugin-react-hooks": "^7.0.1", "eslint-plugin-react-refresh": "^0.4.26", "globals": "^17.3.0", "jsdom": "^28.0.0", "typescript": "~5.9.3", "typescript-eslint": "^8.54.0", "vite": "^8.2.2", "vitest": "^4.1.11" }
+}

@@ -1,0 +1,28 @@
+name: Windows Desktop CI
+on:
+  pull_request:
+    branches: [master]
+    paths: ['desktop/**', 'src/Hospital.Domain/**', 'Directory.Build.props', 'global.json', 'HospitalManagement.sln', '.github/workflows/desktop-ci.yml']
+  push:
+    branches: [master]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: 'desktop/**/*.csproj'
+      - run: dotnet restore desktop/Hospital.Admin.Desktop.Tests/Hospital.Admin.Desktop.Tests.csproj -r win-x64
+      - run: dotnet build desktop/Hospital.Admin.Desktop.Tests/Hospital.Admin.Desktop.Tests.csproj -c Release -r win-x64 --no-restore
+      - run: dotnet test desktop/Hospital.Admin.Desktop.Tests/Hospital.Admin.Desktop.Tests.csproj -c Release -r win-x64 --no-build --no-restore
+      - run: dotnet publish desktop/Hospital.Admin.Desktop/Hospital.Admin.Desktop.csproj -c Release --no-restore -r win-x64 --self-contained false -o desktop-publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hospital-admin-desktop-win-x64
+          path: desktop-publish
