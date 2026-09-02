@@ -16,6 +16,11 @@ Run `docker compose up -d`, apply both EF migrations, then start Hospital.Identi
 
 See [login credentials](docs/LOGIN-CREDENTIALS.md), [Local Development](docs/LOCAL-DEVELOPMENT.md), [CI/CD](docs/CI-CD.md), [Windows Desktop Guide](docs/WINDOWS-DESKTOP-GUIDE.md), and the [Vietnamese user guide](docs/USER-GUIDE-VI.md).
 
+## Architecture & Business Documentation
+
+- [English — System Design and Business Architecture](docs/SYSTEM-DESIGN-AND-BUSINESS.md)
+- [Tiếng Việt — Thiết kế hệ thống và kiến trúc nghiệp vụ](docs/SYSTEM-DESIGN-AND-BUSINESS-VI.md)
+
 Production-style .NET 8 modular monolith using Clean Architecture, CQRS/MediatR, FluentValidation, EF Core/PostgreSQL, OpenIddict + ASP.NET Core Identity, Swagger OAuth, and a cookie-based BFF. The backend exposes versioned REST APIs and keeps business rules independent from persistence and web concerns.
 
 The repository also contains two separate React 19 + TypeScript + Vite applications built with Material UI 9: a complete Hospital Admin Portal and a patient-focused User Portal. Both use TanStack Query, a centralized Axios/BFF client, React Hook Form + Zod, Recharts, responsive light/dark themes, role guards, and secure IdentityServer Authorization Code + PKCE sessions. A .NET 8 WPF administration client is available under `desktop/`; see [its README](desktop/README.md).
